@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจองหอพักพนักงาน</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-white shadow p-4 rounded-b-2xl">
+    <h1 class="text-2xl font-bold text-center">🏠 ระบบจองหอพักพนักงาน</h1>
+    <p class="text-center text-gray-500 text-sm">Dormitory Reservation System</p>
+  </header>
+
+  <!-- Container -->
+  <div class="max-w-6xl mx-auto p-6 grid md:grid-cols-2 gap-6">
+
+    <!-- Room Status Section -->
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">สถานะห้องพัก</h2>
+      <div id="roomList" class="grid grid-cols-2 gap-4"></div>
+    </div>
+
+    <!-- Booking Form Section -->
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">จองห้องพัก</h2>
+
+      <form id="bookingForm" class="space-y-3">
+        <input required type="text" id="name" placeholder="ชื่อ-สกุล" class="w-full border rounded-xl p-2" />
+        <input required type="text" id="department" placeholder="แผนก" class="w-full border rounded-xl p-2" />
+
+        <select required id="room" class="w-full border rounded-xl p-2">
+          <option value="">เลือกห้อง</option>
+        </select>
+
+        <input required type="date" id="checkin" class="w-full border rounded-xl p-2" />
+        <input required type="date" id="checkout" class="w-full border rounded-xl p-2" />
+
+        <button class="w-full bg-blue-600 text-white rounded-xl p-2 hover:bg-blue-700">
+          จองห้อง
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Booking Table -->
+  <div class="max-w-6xl mx-auto p-6">
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-xl font-semibold mb-4">รายการจอง</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b">
+            <th class="p-2">ชื่อ</th>
+            <th>แผนก</th>
+            <th>ห้อง</th>
+            <th>เข้า</th>
+            <th>ออก</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="bookingTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // ======================
+    // Simple Data (Local Only)
+    // ======================
+    const rooms = ["A101", "A102", "A103", "B201", "B202"];
+    let bookings = [];
+
+    const roomList = document.getElementById("roomList");
+    const roomSelect = document.getElementById("room");
+    const bookingTable = document.getElementById("bookingTable");
+
+    // Render rooms
+    function renderRooms() {
+      roomList.innerHTML = "";
+      roomSelect.innerHTML = '<option value="">เลือกห้อง</option>';
+
+      rooms.forEach(room => {
+        const booked = bookings.some(b => b.room === room);
+
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-xl text-center font-medium ${booked ? 'bg-red-200' : 'bg-green-200'}`;
+        card.textContent = `${room} - ${booked ? 'ไม่ว่าง' : 'ว่าง'}`;
+
+        roomList.appendChild(card);
+
+        if (!booked) {
+          const opt = document.createElement("option");
+          opt.value = room;
+          opt.textContent = room;
+          roomSelect.appendChild(opt);
+        }
+      });
+    }
+
+    // Render table
+    function renderTable() {
+      bookingTable.innerHTML = "";
+      bookings.forEach((b, i) => {
+        const row = `
+          <tr class="border-b text-center">
+            <td class="p-2">${b.name}</td>
+            <td>${b.department}</td>
+            <td>${b.room}</td>
+            <td>${b.checkin}</td>
+            <td>${b.checkout}</td>
+            <td><button onclick="removeBooking(${i})" class="text-red-500">ลบ</button></td>
+          </tr>`;
+        bookingTable.innerHTML += row;
+      });
+    }
+
+    function removeBooking(index) {
+      bookings.splice(index, 1);
+      renderRooms();
+      renderTable();
+    }
+
+    // Submit form
+    document.getElementById("bookingForm").addEventListener("submit", e => {
+      e.preventDefault();
+
+      const booking = {
+        name: name.value,
+        department: department.value,
+        room: room.value,
+        checkin: checkin.value,
+        checkout: checkout.value
+      };
+
+      bookings.push(booking);
+      e.target.reset();
+
+      renderRooms();
+      renderTable();
+    });
+
+    renderRooms();
+  </script>
+
+</body>
+</html>
